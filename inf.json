@@ -1,0 +1,10 @@
+{
+  "name": "kshelladdon kpick",
+  "author": "kriaiss",
+  "version": "1.0.0",
+  "description": "simple color picker for kshell",
+  "dependencies": [
+    "pyobjc-framework-cocoa",
+    "pyqt6"
+  ]
+}
