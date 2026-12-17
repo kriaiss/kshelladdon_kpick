@@ -1,10 +1,15 @@
 {
   "name": "kshelladdon kpick",
   "author": "kriaiss",
-  "version": "1.0.0",
-  "description": "simple color picker for kshell",
-  "dependencies": [
-    "pyobjc-framework-cocoa",
-    "pyqt6"
-  ]
+  "version": "1.0.1",
+  "ktools_version": "2.0.0",
+  "description": "screen color picker and hex/rgb/hsl/cmyk converter tab for kshell",
+  "readme": "screen eyedropper, color palette, and multi-format converter tab inside `kshell`.\n\n**highlights:**\n- **eyedropper & palette**: sample any pixel from your screen or pick a color from the palette dialog\n- **format conversion**: view matching `hex`, `rgb`, `hsl`, and `cmyk` values with one-click copy to clipboard\n\n**requires:** `kshell` · **dependencies:** none",
+  "preview": "kpick_dark.png",
+  "screenshots": [
+    "kpick_dark.png",
+    "kpick_light.png"
+  ],
+  "dependencies": [],
+  "preserve": []
 }

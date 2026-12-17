@@ -5,13 +5,13 @@ from PyQt6.QtGui import QColor
 from AppKit import NSColorSampler
 
 class ColorCard(QFrame):
-    def __init__(self, label, color_code):
-        super().__init__()
+    def __init__(self, label, color_code, parent=None):
+        super().__init__(parent)
         card_layout = QHBoxLayout(self)
         card_layout.setContentsMargins(10, 5, 10, 5)
         
         self.label = QLabel(f"{label}: {color_code}")
-        self.label.setStyleSheet("font-size: 13px; color: rgba(128, 128, 128, 200);")
+        self.label.setObjectName("ColorCardLabel")
         
         self.copy_btn = QPushButton("copy")
         self.copy_btn.setObjectName("CardCopyBtn")
@@ -67,11 +67,13 @@ class KPickTab(QWidget):
         self.sampler = None
         
         self.update_formats(QColor("#007AFF"))
+        self.update_display()
 
     def update_display(self):
         try:
             import AppKit
-            is_dark = AppKit.NSUserDefaults.standardUserDefaults().stringForKey_("AppleInterfaceStyle") == "Dark"
+            defaults = AppKit.NSUserDefaults.standardUserDefaults()
+            is_dark = defaults.stringForKey_("AppleInterfaceStyle") == "Dark" if defaults else True
             text = "#ffffff" if is_dark else "#000000"
             btn_bg = "rgba(255, 255, 255, 15)" if is_dark else "rgba(0, 0, 0, 10)"
             
@@ -96,6 +98,13 @@ class KPickTab(QWidget):
                 border: none;
             }}
             QPushButton#CardCopyBtn:hover {{ background: rgba(128, 128, 128, 40); }}
+
+            QLabel#ColorCardLabel {{
+                font-family: 'Menlo';
+                font-size: 13px;
+                font-weight: bold;
+                color: {text};
+            }}
             """)
         except:
             pass
@@ -148,17 +157,17 @@ class KPickTab(QWidget):
             if item.widget(): 
                 item.widget().deleteLater()
 
-        self.cards_layout.addWidget(ColorCard("HEX", color.name().upper()))
-        self.cards_layout.addWidget(ColorCard("RGB", f"rgb({color.red()}, {color.green()}, {color.blue()})"))
+        self.cards_layout.addWidget(ColorCard("HEX", color.name().upper(), self))
+        self.cards_layout.addWidget(ColorCard("RGB", f"rgb({color.red()}, {color.green()}, {color.blue()})", self))
         
         h, s, l, _ = color.getHsl()
         h = max(0, h)
         s_pct = int((s / 255.0) * 100)
         l_pct = int((l / 255.0) * 100)
-        self.cards_layout.addWidget(ColorCard("HSL", f"hsl({h}, {s_pct}%, {l_pct}%)"))
+        self.cards_layout.addWidget(ColorCard("HSL", f"hsl({h}, {s_pct}%, {l_pct}%)", self))
         
         c, m, y, k = self.calculate_cmyk(color)
-        self.cards_layout.addWidget(ColorCard("CMYK", f"cmyk({c}%, {m}%, {y}%, {k}%)"))
+        self.cards_layout.addWidget(ColorCard("CMYK", f"cmyk({c}%, {m}%, {y}%, {k}%)", self))
 
 class Plugin:
     def __init__(self, ktools):
@@ -171,7 +180,8 @@ class Plugin:
         return []
         
     def update_theme(self):
-        pass
+        if self.widget and hasattr(self.widget, "update_display"):
+            self.widget.update_display()
 
     def unload(self):
         if self.widget:
